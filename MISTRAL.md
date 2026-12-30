@@ -1,0 +1,1 @@
+Read AGENTS.md first, then HANDOFF.md and README.md. Check the latest Actions run. Preserve the existing working tree and the privacy constraints. Report verified results separately from hardware assumptions.
