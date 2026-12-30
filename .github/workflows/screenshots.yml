@@ -1,0 +1,63 @@
+name: Capture Android demo screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/screenshots.yml
+      - ci/capture-demo.py
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the published app
+        run: |
+          apk=TrafficDex-v0.1.1.apk
+          curl --retry 3 -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.1.1/$apk" -o "$apk"
+          echo "54d30cbecc9232f069e472d9c25d88dea4554f2631f1b753dfcfa64f94fe710a  $apk" | sha256sum --check
+          bash ci/verify-apk.sh "$apk" io.github.trafficdex.app
+      - name: Start clean Android device and capture demo
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-34;default;x86_64"
+          sdkmanager --install "platform-tools" "emulator" "$image" > "$RUNNER_TEMP/sdk.log"
+          echo no | avdmanager create avd --force -n demo -k "$image" -d pixel_6
+          sudo chown "$USER" /dev/kvm
+          adb start-server
+          emulator -avd demo -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -camera-back none -camera-front none -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          adb shell wm size 1080x2400
+          adb shell wm density 400
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell settings put system screen_off_timeout 600000
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+          adb install TrafficDex-v0.1.1.apk
+          adb shell am start -W -n io.github.trafficdex.app/.MainActivity
+          python3 -u ci/capture-demo.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-demo
+          path: screenshots/*.png
+          retention-days: 7
+          if-no-files-found: warn
