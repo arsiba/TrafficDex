@@ -43,7 +43,14 @@ jobs:
           retention-days: 7
 
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      github.event_name == 'push' &&
+      (startsWith(github.ref, 'refs/tags/v') ||
+       (github.ref == 'refs/heads/main' &&
+        github.event.before == '651cf5aed4f441ffb6e3d7ffc94e7dead846316f' &&
+        github.event.head_commit.message == 'Release TrafficDex v0.1.1 with native bottom navigation'))
+    env:
+      RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.1' }}
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -59,8 +66,8 @@ jobs:
           java-version: '17'
       - name: Validate tag
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          grep -Fxq "        versionName = '${GITHUB_REF_NAME#v}'" app/build.gradle
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fxq "        versionName = '${RELEASE_TAG#v}'" app/build.gradle
       - name: Build signed APK
         env:
           CITS_RELEASE_STORE_BASE64: ${{ secrets.CITS_RELEASE_STORE_BASE64 }}
@@ -79,12 +86,20 @@ jobs:
           printf '%s' "$CITS_RELEASE_STORE_BASE64" | base64 --decode > "$CITS_RELEASE_STORE_FILE"
           unset CITS_RELEASE_STORE_BASE64
           ./gradlew --no-daemon assembleRelease
-          apk="TrafficDex-$GITHUB_REF_NAME.apk"
+          apk="TrafficDex-$RELEASE_TAG.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
           bash ci/verify-apk.sh "$apk" io.github.trafficdex.app
       - name: Publish APK and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk="TrafficDex-$GITHUB_REF_NAME.apk"
-          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --verify-tag --generate-notes --title "TrafficDex $GITHUB_REF_NAME"
+          apk="TrafficDex-$RELEASE_TAG.apk"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA" --silent
+            gh release create "$RELEASE_TAG" "$apk" "$apk.sha256" --verify-tag \
+              --title "TrafficDex $RELEASE_TAG" \
+              --notes "Die neue Material-3-Navigationsleiste führt direkt zu Tour, Album, Erfolgen und Rekorden. Jeder Bereich merkt sich die Scrollposition. Tippe erneut auf den aktiven Bereich, um nach oben zu springen. Zurück führt zur Tour."
+          else
+            gh release create "$RELEASE_TAG" "$apk" "$apk.sha256" --verify-tag --generate-notes --title "TrafficDex $RELEASE_TAG"
+          fi

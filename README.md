@@ -13,6 +13,10 @@ Sammle unterwegs Funkbegegnungen mit Fahrzeugen und Kreuzungen. TrafficDex ist e
 
 Test-Builds tragen die App-ID `io.github.trafficdex.app.debug`. CI-Runner verwenden kurzlebige Testschlüssel. Ein neuer Test-Build kann eine Deinstallation und damit den Verlust des Testalbums erfordern. Die Release-App hat einen eigenen Datenspeicher.
 
+## Navigation
+
+Über die Leiste am unteren Rand wechselst du zwischen **Tour**, **Album**, **Erfolge** und **Rekorde**. Jeder Bereich behält seine Scrollposition. Ein zweiter Tipp auf das aktive Symbol scrollt nach oben. Über die Android-Zurück-Geste gelangst du aus den anderen Bereichen zur Tour. Die Demo hat eigene Scrollpositionen.
+
 ## Was zählt?
 
 - **Tour** empfängt CAM v2 für Fahrzeugtypen 3 bis 11 sowie MAPEM und SPATEM für Kreuzungen. Das funktioniert in ganz Deutschland und in anderen kompatiblen Netzen ohne Stadtvorgabe. Die Funkabdeckung und die gesendeten Nachrichtentypen unterscheiden sich regional. Nur tatsächlich empfangene kompatible Meldungen zählen.
@@ -34,18 +38,6 @@ Mit JDK 17, Android SDK 35 und Build Tools 34 und 35 im Projektverzeichnis ausf�
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-### Einmalig v0.1.0 veröffentlichen
-
-Auf einem vertrauenswürdigen Linux-Rechner mit Git, JDK 17, GitHub CLI und GNU Coreutils in einem aktuellen, unveränderten Checkout von main ausführen. Für die Ersteinrichtung brauchst du Zugriff auf die Actions-Secrets und Schreibzugriff auf Tags.
-
-```bash
-bash ci/first-release.sh
-```
-
-Der [Assistent](ci/first-release.sh) startet bei Bedarf den GitHub-Login. Wähle im Passwortmanager ein zufälliges Passwort mit mindestens 20 druckbaren ASCII-Zeichen ohne Leerzeichen und gib es zweimal verdeckt ein. Das Skript erzeugt lokal `~/.keystores/trafficdex.jks`, setzt die vier Actions-Secrets und **veröffentlicht den Tag v0.1.0**. Der Tag startet den öffentlichen Release. Sichere anschließend den Keystore und das Passwort getrennt.
-
-Bei einem abgebrochenen Upload denselben Befehl auf demselben Rechner mit demselben Passwort wiederholen. Bereits vorhandene Secrets bleiben unverändert. Nach dem Tagging den [Workflow](https://github.com/arsiba/TrafficDex/actions) prüfen und einen fehlgeschlagenen Lauf dort erneut starten. Für weitere Versionen bleibt der Schlüssel bestehen.
-
 ### Manuelle Einrichtung und weitere Releases
 
 Der [Workflow](.github/workflows/android.yml) prüft Pull Requests, Pushes auf main und Versions-Tags. Der manuelle Start erzeugt ebenfalls eine Test-APK. Ein produktiver Release erfordert einmalig einen eigenen, gesicherten Android-Signaturschlüssel außerhalb des Repositories. Hinterlege unter **Settings → Secrets and variables → Actions** vier Repository-Secrets.
@@ -59,6 +51,6 @@ Der [Workflow](.github/workflows/android.yml) prüft Pull Requests, Pushes auf m
 
 Für eine lokale Signatur setze statt des Base64-Wertes `CITS_RELEASE_STORE_FILE` auf den absoluten Dateipfad. Ohne Schlüssel erzeugt `./gradlew assembleRelease` nur eine unsignierte APK. Halte den Schlüssel für Updates dauerhaft verfügbar. Schütze die Versions-Tags vor unbefugten Änderungen.
 
-Für die erste Freigabe passt der Tag `v0.1.0` zum aktuellen Build. Erhöhe für spätere Freigaben versionCode und versionName in app/build.gradle. Ein passender Tag vom geprüften Stand startet die Tests, die Signaturprüfung und die Veröffentlichung von APK und SHA-256-Prüfsumme auf GitHub Releases. Fehlende Secrets stoppen den Release.
+Der erste Release ist bereits getaggt. Führe `ci/first-release.sh` für Updates nicht erneut aus. Erhöhe für spätere Freigaben versionCode und versionName in app/build.gradle. Ein passender Tag vom geprüften Stand startet die Tests, die Signaturprüfung und die Veröffentlichung von APK und SHA-256-Prüfsumme auf GitHub Releases. Fehlende Secrets stoppen den Release.
 
 [Übernahme durch andere Agenten](HANDOFF.md) · [Projektregeln](AGENTS.md) · [Herkunft und Änderungen](NOTICE.md) · [GPL-3.0](LICENSE)

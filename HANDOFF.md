@@ -4,7 +4,7 @@ Read AGENTS.md first. The target is a location-neutral, offline, passive Android
 
 ## Current implementation
 
-TrafficDex 0.1.0 is a receiver-only native Android app. The original HTML concept and any prior chat are unnecessary. The app builds from the root of this repository. Kotlin code specific to TrafficDex lives under app/src/main/java/io/github/trafficdex/app.
+TrafficDex 0.1.1 (versionCode 2) is a receiver-only native Android app. The original HTML concept and any prior chat are unnecessary. The app builds from the root of this repository. Kotlin code specific to TrafficDex lives under app/src/main/java/io/github/trafficdex/app.
 
 | Area | Entry points |
 | --- | --- |
@@ -20,7 +20,7 @@ TrafficDex 0.1.0 is a receiver-only native Android app. The original HTML concep
 
 - Commit [81402d2](https://github.com/arsiba/TrafficDex/commit/81402d23defc100d150666b9dabb9aaf58d99fa9) passed [GitHub Actions](https://github.com/arsiba/TrafficDex/actions/runs/52776296289). The run uploaded TrafficDex-debug with a checksum and Android-reports. These artifacts expire after 14 and 7 days respectively. Use the latest successful run when available.
 - Local verification passed 10 JVM tests, assembleDebug, lintDebug and ci/verify-apk.sh. The manifest contains no internet permission. Lint reported zero errors and 24 warnings, mostly dependency and target version notices. Review explicit Android 12+ backup exclusions and German plural resources alongside the SDK upgrade.
-- No physical receiver or Android device was available for acceptance testing. No production key, public version tag or signed production release was created. Debug and release installs have different IDs. Do not mix artifacts signed by different debug keys when testing upgrades.
+- No physical receiver or Android device was available for acceptance testing. The maintainer has pushed v0.1.0. Preserve the existing signing identity. Debug and release installs have different IDs. Do not mix artifacts signed by different debug keys when testing upgrades.
 
 ## Acceptance checks for the next contributor
 
@@ -30,9 +30,9 @@ TrafficDex 0.1.0 is a receiver-only native Android app. The original HTML concep
 - Before a larger field trial, measure database load. Album.kt currently reads all rows per coalesced update. Consider paging and SQL aggregates if large collections cause UI stalls. Test migrations before changing the schema.
 - The model catalogue covers a few reported dimension pairs only. Keep an unclassified fallback and never infer identity from a match. Geographic add-ons, operator or route matching, cloud sync and live maps are not implemented.
 
-## Release bootstrap
+## Navigation and updates
 
-Run `bash ci/first-release.sh` only on the maintainer’s persistent machine with explicit intent to publish v0.1.0. It generates a key outside the checkout, writes four repository secrets using the local GitHub CLI and creates a public tag. A local rehearsal with a disposable key and simulated GitHub calls verified existing-secret protection, interrupted upload recovery, password verification, Base64 round trip and repeat-tag prevention. Check actual secrets by name and release status in GitHub before proceeding. Never ask for a password or key in chat.
+DexScreen.kt uses Material 3 Scaffold and NavigationBar. Icons live in res/drawable/nav_*.xml. Test all four destinations, reselect-to-top, separate live and demo scroll positions, and Android Back with and without a sheet open. Check gesture and three-button navigation on a small phone. The signing bootstrap ci/first-release.sh is for initial setup only. Check Actions and GitHub Releases before tagging another version.
 
 ## Next steps
 
@@ -41,7 +41,7 @@ Run `bash ci/first-release.sh` only on the maintainer’s persistent machine wit
 3. Hardware validation is open. Use a flashed XIAO ESP32-C5. Check USB permission, USB-assisted BLE enrollment and a screen-off BLE walk, reconnects, stopping the service and revoking permissions. Record only aggregate observations. Do not attach live packet traces, hardware IDs or locations to issues.
 4. Prioritize a verified foreground-service soak test, then additional synthetic MAPEM/SPATEM fixtures, new profiles and a richer card back. Distinguish user confirmation from a model suggestion. Keep bus and articulated tram artwork separate.
 5. Regional enrichment is optional. For nationwide transit data evaluate GTFS.DE static (CC BY 4.0) and Traewelling/line-colors (CC0), date and attribute each pack, use no default region. GTFS alone cannot prove a vehicle identity. Keep map visits separate from reception. Future scope includes optional offline maps, known R09 dialects, SREM/SSEM and additional achievements.
-6. Before a production tag, configure private signing credentials as documented in README.md, keep the first tag aligned with 0.1.0, bump versionCode and versionName for future releases and verify plain and signed builds. Do not put keys in the repository or invent a new production key on every build.
+6. Before the next release, bump versionCode and versionName, verify the build and use the existing signing credentials. Do not put keys in the repository or invent a new production key on every build.
 
 ## Copyable request for the next agent
 

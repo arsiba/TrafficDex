@@ -1,5 +1,6 @@
 package io.github.trafficdex.app
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -9,11 +10,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 private val lime = Color(0xffd2fc75)
 private val mint = Color(0xffb4eddf)
@@ -97,6 +100,37 @@ private fun Choices(item: Find, pick: (String?) -> Unit) {
     }
 }
 
+private val destinationIcons =
+    listOf(R.drawable.nav_tour, R.drawable.nav_album, R.drawable.nav_awards, R.drawable.nav_records)
+
+@Composable
+private fun DexNavigationBar(tabs: Array<String>, current: Int, navigate: (Int) -> Unit) {
+    NavigationBar(containerColor = panel, tonalElevation = 0.dp) {
+        tabs.forEachIndexed { index, title ->
+            NavigationBarItem(
+                selected = current == index,
+                onClick = { navigate(index) },
+                icon = {
+                    Icon(
+                        painter = painterResource(destinationIcons[index]),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                    )
+                },
+                label = { Text(title) },
+                colors =
+                    NavigationBarItemDefaults.colors(
+                        selectedIconColor = bg,
+                        selectedTextColor = lime,
+                        indicatorColor = lime,
+                        unselectedIconColor = mint,
+                        unselectedTextColor = Color(0xffc1d0ca),
+                    ),
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DexScreen(
@@ -113,6 +147,13 @@ fun DexScreen(
     var selected by remember { mutableStateOf<Find?>(null) }
     var dialog by remember { mutableIntStateOf(0) }
     val tabs = stringArrayResource(R.array.pages)
+    val scope = rememberCoroutineScope()
+    val liveScroll = List(tabs.size) { rememberLazyListState() }
+    // Demo positions disappear on exit, while real album positions survive tab changes.
+    val positions =
+        if (demo == null) liveScroll else remember { List(tabs.size) { LazyListState() } }
+    val scroll = positions[tab]
+    BackHandler(enabled = tab != 0 && selected == null && dialog == 0) { tab = 0 }
     val awards = stringArrayResource(R.array.awards)
     val rules = stringArrayResource(R.array.rules)
 
@@ -133,8 +174,23 @@ fun DexScreen(
                 onSurface = Color.White,
             )
     ) {
-        Surface(Modifier.fillMaxSize(), color = bg, contentColor = Color.White) {
-            Column(Modifier.safeDrawingPadding().padding(horizontal = 16.dp)) {
+        Scaffold(
+            containerColor = bg,
+            contentColor = Color.White,
+            contentWindowInsets = WindowInsets.safeDrawing,
+            bottomBar = {
+                DexNavigationBar(tabs, tab) { destination ->
+                    if (tab == destination) scope.launch { scroll.animateScrollToItem(0) }
+                    else tab = destination
+                }
+            },
+        ) { insets ->
+            Column(
+                Modifier.fillMaxSize()
+                    .padding(insets)
+                    .consumeWindowInsets(insets)
+                    .padding(horizontal = 16.dp)
+            ) {
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -150,21 +206,11 @@ fun DexScreen(
                             Text(tr(R.string.exit_demo))
                         }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    tabs.forEachIndexed { i, t ->
-                        Text(
-                            t,
-                            Modifier.clickable { tab = i }
-                                .padding(vertical = 14.dp, horizontal = 3.dp),
-                            color = if (tab == i) lime else Color.LightGray,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
                 if (demo != null) Text(tr(R.string.demo_status), color = mint)
                 key(tab, demo != null) {
                     LazyColumn(
                         Modifier.fillMaxSize(),
+                        state = scroll,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(vertical = 14.dp),
                     ) {
