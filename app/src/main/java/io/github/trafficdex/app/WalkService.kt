@@ -100,7 +100,10 @@ class WalkService : Service() {
                 try {
                     withContext(Dispatchers.IO) {
                         if (mode == Mode.PAIR)
-                            BluetoothEnrollment(this@WalkService).enroll(requireNotNull(board()))
+                            runInterruptible {
+                                BluetoothEnrollment(this@WalkService)
+                                    .enroll(requireNotNull(board()))
+                            }
                         else capture(mode)
                     }
                     app.link.value = Link(R.string.paired)

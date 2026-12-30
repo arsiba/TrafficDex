@@ -3,6 +3,7 @@ package org.opentrafficmap.citstogo.cam
 
 import org.opentrafficmap.citstogo.protocol.ItsPacket
 import org.opentrafficmap.citstogo.protocol.uper.UperBitReader
+import org.opentrafficmap.citstogo.protocol.uper.UperDecodeException
 import org.opentrafficmap.citstogo.protocol.ItsPacketType
 
 enum class CamHighFrequencyContainer {
@@ -43,12 +44,16 @@ object CamDecoder {
 
     /**
      * Decodes a protocolVersion 2 CAM through vehicle width. Returns `null` for other messages and
-     * versions and for CAMs without a position.
+     * versions, incomplete fields and CAMs without a position.
      */
     fun decode(packet: ItsPacket): ReceivedCam? {
         if (packet.protocolVersion != 2 || packet.messageId != ItsPacketType.CAM.messageId) return null
         val reader = UperBitReader(packet.payload, packet.bodyOffset)
-        return reader.cam(packet.stationId)
+        return try {
+            reader.cam(packet.stationId)
+        } catch (_: UperDecodeException) {
+            null
+        }
     }
 
     private fun UperBitReader.cam(stationId: Long): ReceivedCam? {
