@@ -27,9 +27,16 @@ jobs:
       - name: Start clean Android device and capture demo
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_USER_HOME="$HOME/.android" ANDROID_EMULATOR_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           image="system-images;android-34;default;x86_64"
           sdkmanager --install "platform-tools" "emulator" "$image" > "$RUNNER_TEMP/sdk.log"
           echo no | avdmanager create avd --force -n demo -k "$image" -d pixel_6
+          if [[ ! -f "$ANDROID_AVD_HOME/demo.ini" ]]; then
+            export ANDROID_AVD_HOME="$(dirname "$(find "$HOME" -name demo.ini -print -quit)")"
+          fi
+          test -f "$ANDROID_AVD_HOME/demo.ini"
+          emulator -list-avds
           sudo chown "$USER" /dev/kvm
           adb start-server
           emulator -avd demo -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -camera-back none -camera-front none -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
