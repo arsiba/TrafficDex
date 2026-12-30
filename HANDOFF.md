@@ -18,9 +18,9 @@ TrafficDex 0.1.1 (versionCode 2) is a receiver-only native Android app. The orig
 
 ## Verified baseline
 
-- Commit [81402d2](https://github.com/arsiba/TrafficDex/commit/81402d23defc100d150666b9dabb9aaf58d99fa9) passed [GitHub Actions](https://github.com/arsiba/TrafficDex/actions/runs/52776296289). The run uploaded TrafficDex-debug with a checksum and Android-reports. These artifacts expire after 14 and 7 days respectively. Use the latest successful run when available.
-- Local verification passed 10 JVM tests, assembleDebug, lintDebug and ci/verify-apk.sh. The manifest contains no internet permission. Lint reported zero errors and 24 warnings, mostly dependency and target version notices. Review explicit Android 12+ backup exclusions and German plural resources alongside the SDK upgrade.
-- No physical receiver or Android device was available for acceptance testing. The maintainer has pushed v0.1.0. Preserve the existing signing identity. Debug and release installs have different IDs. Do not mix artifacts signed by different debug keys when testing upgrades.
+- [v0.1.1](https://github.com/arsiba/TrafficDex/releases/tag/v0.1.1) passed [CI and signed release](https://github.com/arsiba/TrafficDex/actions/runs/52780464476). Both published APKs passed SHA-256 and signature verification. The signer and package match v0.1.0, and the version code increased from 1 to 2. Use the existing signing identity for all updates.
+- Local tests passed (10 JVM tests, assembleDebug, lintDebug and ci/verify-apk.sh). Lint reported zero errors and 24 warnings, mostly dependency and target version notices. Review explicit Android 12+ backup exclusions and German plural resources alongside the SDK upgrade.
+- No physical receiver or Android device was available for acceptance testing. Verify the bottom bar on a phone. Debug and release installs have different IDs. Do not mix artifacts signed by different debug keys when testing upgrades.
 
 ## Acceptance checks for the next contributor
 
