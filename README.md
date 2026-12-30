@@ -1,56 +1,69 @@
 # TrafficDex
 
-[![Android](https://github.com/arsiba/TrafficDex/actions/workflows/android.yml/badge.svg)](https://github.com/arsiba/TrafficDex/actions/workflows/android.yml)
+**Dein Sammelalbum für unterwegs.** TrafficDex macht aus den Funksignalen von Fahrzeugen und Kreuzungen illustrierte Sammelkarten. Entdeckst du auf deinen Spaziergängen einen [Bus](docs/screenshots/bus.png) und eine [Straßenbahn](docs/screenshots/tram.png), schaltest du den Erfolg **„Auf Achse“** frei.
 
-Sammle unterwegs Funkbegegnungen mit Fahrzeugen und Kreuzungen. TrafficDex ist ein eigenständiger Android-Fork von [C-ITS to Go](https://github.com/sascha8a/cits-to-go). Dein Album bleibt auf dem Gerät.
+Für die Demo reicht dein Android-Handy. Für echte Funde brauchst du einen [C-ITS-Empfänger](#draußen-sammeln).
 
-## Loslegen
+**[TrafficDex v0.1.1 als APK herunterladen](https://github.com/arsiba/TrafficDex/releases/download/v0.1.1/TrafficDex-v0.1.1.apk)** · [Alle Versionen und Prüfsummen](https://github.com/arsiba/TrafficDex/releases)
 
-1. **Ausprobieren** – Öffne den letzten erfolgreichen Lauf unter [Actions](https://github.com/arsiba/TrafficDex/actions/workflows/android.yml), lade das Artefakt `TrafficDex-debug` herunter, entpacke es und installiere die APK auf Android 8 oder neuer. GitHub verlangt für Artefakte eine Anmeldung. Für dauerhaft signierte Versionen ist [Releases](https://github.com/arsiba/TrafficDex/releases) vorgesehen.
-2. **Ohne Hardware** – Tippe auf „Demo starten“ und „Nächster Fund“. Die sieben synthetischen Begegnungen bleiben vom echten Album getrennt. Beim sechsten Fund siehst du die Gelenkstraßenbahn. Mit „Demo verlassen“ verwirfst du die Vorschau.
-3. **Mit Empfänger** – Verwende einen mit passender CTG1-Firmware geflashten XIAO ESP32-C5 aus dem [Hardwareprojekt](https://github.com/sascha8a/cits-to-go). Verbinde genau einen Empfänger per USB-Datenkabel und wähle „USB“. Das Handy allein empfängt keine ITS-G5-Pakete.
-4. **Im Rucksack** – Schalte Bluetooth ein. Für die erstmalige Einrichtung wähle „Über USB koppeln“ und bestätige die Berechtigungen. Die Kopplung kann eine bisherige Zuordnung des Boards ersetzen. Versorge das Board danach separat mit Strom und starte „Bluetooth“. Eine bestehende Kopplung kannst du direkt ausprobieren. Beende die Tour in der App oder über die Benachrichtigung.
+Android 8 oder neuer · Offline · Ohne Konto
 
-Test-Builds tragen die App-ID `io.github.trafficdex.app.debug`. CI-Runner verwenden kurzlebige Testschlüssel. Ein neuer Test-Build kann eine Deinstallation und damit den Verlust des Testalbums erfordern. Die Release-App hat einen eigenen Datenspeicher.
+## Ein Blick in die App
 
-## Navigation
+<p align="center">
+  <a href="docs/screenshots/tour.png"><img src="docs/screenshots/tour.png" width="24%" alt="Tour mit einer Fahrzeugkarte und Vorschlägen zur Modellwahl"></a>
+  <a href="docs/screenshots/album.png"><img src="docs/screenshots/album.png" width="24%" alt="Album mit Straßenbahn, Bus, Pkw und Funkkreuzung"></a>
+  <a href="docs/screenshots/erfolge.png"><img src="docs/screenshots/erfolge.png" width="24%" alt="Erfolge mit Fortschrittsbalken für fünf Sammelziele"></a>
+  <a href="docs/screenshots/rekorde.png"><img src="docs/screenshots/rekorde.png" width="24%" alt="Rekorde mit den höchsten gemeldeten Geschwindigkeiten"></a>
+</p>
 
-Über die Leiste am unteren Rand wechselst du zwischen **Tour**, **Album**, **Erfolge** und **Rekorde**. Jeder Bereich behält seine Scrollposition. Ein zweiter Tipp auf das aktive Symbol scrollt nach oben. Über die Android-Zurück-Geste gelangst du aus den anderen Bereichen zur Tour. Die Demo hat eigene Scrollpositionen.
+*TrafficDex v0.1.1 im Demo-Modus. Tippe auf ein Bild, um es zu vergrößern.*
 
-## Was zählt?
+## Ohne Empfänger ausprobieren
 
-- **Tour** empfängt CAM v2 für Fahrzeugtypen 3 bis 11 sowie MAPEM und SPATEM für Kreuzungen. Das funktioniert in ganz Deutschland und in anderen kompatiblen Netzen ohne Stadtvorgabe. Die Funkabdeckung und die gesendeten Nachrichtentypen unterscheiden sich regional. Nur tatsächlich empfangene kompatible Meldungen zählen.
-- **Album** gruppiert nach Klasse, verfügbaren Maßen und freiwillig bestätigtem Modell. Tippe auf eine Begegnung, um das Modell zu wählen oder die Zuordnung zurückzunehmen. Die kleine lokale [Vorschlagsliste](NOTICE.md) nutzt typische gemeldete Maße. Modell, Farbe, Linie und die Identität einzelner Fahrzeuge lassen sich so nicht sicher bestimmen. Die Grafiken sind Illustrationen.
-- **Erfolge** zeigen deinen Fortschritt bei fünf Sammelzielen. Eine erneute Begegnung nach mindestens 30 Sekunden Funkstille, einem Pseudonymwechsel oder einem Tourneustart kann erneut zählen.
-- **Rekorde** zeigt die zehn höchsten gemeldeten Geschwindigkeiten. Gewertet wird pro Begegnung der höchste Median aus drei Meldungen innerhalb von 2,5 Sekunden mit maximal 8 km/h Spannweite und verwertbarer Genauigkeitsangabe. Das ist keine geeichte Messung.
+1. Lade die APK auf dein Android-Gerät und öffne sie zur Installation.
+2. Öffne **Tour → Demo starten**. Wähle auf der ersten Karte ein Modell aus oder tippe auf **Nur die Gruppe behalten**.
+3. Mit **Nächster Fund** entdeckst du insgesamt sieben Beispielbegegnungen. Im **Album** kannst du auf einen Fund tippen und die Modellwahl ändern.
 
-## Datenschutz
+Mit **Demo verlassen** verwirfst du die Beispieldaten. Dein eigenes Album bleibt unverändert.
 
-Kein Internetzugriff, kein Konto, keine Übermittlung an Kartenprojekte und kein Senden von Verkehrsereignissen. Die Kopplung nutzt Steuerbefehle an das Board. Ältere Android-Versionen bis einschließlich Android 11 verlangen für BLE-Scans die Standortberechtigung. Die App fragt keine GPS-Position ab. Das Betriebssystem verwaltet die Bluetooth-Kopplung.
+## Draußen sammeln
 
-Die lokale SQLite-Datenbank enthält nur laufende Nummer, Klasse, Maße, gefilterte Spitzengeschwindigkeit und optionale Modellauswahl. Kurzlebige Empfangskennungen bleiben im Arbeitsspeicher. Rohpakete, Koordinaten und Zeitstempel landen nicht im Album. Nach dem Stoppen kannst du unter „Album“ die Sammlung löschen.
+Für echte Funde brauchst du einen **Seeed Studio XIAO ESP32-C5** mit passender Antenne und [C-ITS-to-Go-Firmware](https://github.com/sascha8a/cits-to-go/tree/main/firmware). Das Board empfängt die Verkehrsmeldungen über ITS-G5 und gibt sie an dein Handy weiter. Die APK enthält keine Firmware für das Board.
 
-## Entwicklung und Freigabe
-
-Mit JDK 17, Android SDK 35 und Build Tools 34 und 35 im Projektverzeichnis ausführen.
-
-```sh
-./gradlew testDebugUnitTest lintDebug assembleDebug
-```
-
-### Manuelle Einrichtung und weitere Releases
-
-Der [Workflow](.github/workflows/android.yml) prüft Pull Requests, Pushes auf main und Versions-Tags. Der manuelle Start erzeugt ebenfalls eine Test-APK. Ein produktiver Release erfordert einmalig einen eigenen, gesicherten Android-Signaturschlüssel außerhalb des Repositories. Hinterlege unter **Settings → Secrets and variables → Actions** vier Repository-Secrets.
-
-| Secret | Wert |
+| Verbindung | So startest du eine Tour |
 | --- | --- |
-| CITS_RELEASE_STORE_BASE64 | Keystore als einzeiliges Base64 |
-| CITS_RELEASE_STORE_PASSWORD | Keystore-Passwort |
-| CITS_RELEASE_KEY_ALIAS | Alias des Signaturschlüssels |
-| CITS_RELEASE_KEY_PASSWORD | Passwort des Schlüssels |
+| **USB** | Verbinde den Empfänger mit einem USB-Datenkabel. Dein Handy muss USB-Host (OTG) unterstützen. Tippe auf **USB** und erlaube den Zugriff. |
+| **Bluetooth** | Schalte Bluetooth ein. Für die erste Kopplung verbindest du das Board per USB und wählst **Über USB koppeln**. Danach kannst du es an einer Powerbank im Rucksack tragen und die Tour mit **Bluetooth** starten. |
 
-Für eine lokale Signatur setze statt des Base64-Wertes `CITS_RELEASE_STORE_FILE` auf den absoluten Dateipfad. Ohne Schlüssel erzeugt `./gradlew assembleRelease` nur eine unsignierte APK. Halte den Schlüssel für Updates dauerhaft verfügbar. Schütze die Versions-Tags vor unbefugten Änderungen.
+Eine neue Kopplung kann die bisherige Zuordnung des Empfängers ersetzen. Ist das Board bereits mit deinem Handy gekoppelt, wähle direkt **Bluetooth**. Mit **Stoppen** in der App oder der Benachrichtigung beendest du die Tour.
 
-Der erste Release ist bereits getaggt. Führe `ci/first-release.sh` für Updates nicht erneut aus. Erhöhe für spätere Freigaben versionCode und versionName in app/build.gradle. Ein passender Tag vom geprüften Stand startet die Tests, die Signaturprüfung und die Veröffentlichung von APK und SHA-256-Prüfsumme auf GitHub Releases. Fehlende Secrets stoppen den Release.
+## Häufige Fragen
 
-[Übernahme durch andere Agenten](HANDOFF.md) · [Projektregeln](AGENTS.md) · [Herkunft und Änderungen](NOTICE.md) · [GPL-3.0](LICENSE)
+### Wo funktioniert TrafficDex?
+
+Du kannst überall in Deutschland und auch im Ausland sammeln, wo Fahrzeuge oder Kreuzungen kompatible C-ITS-Meldungen senden. Auch an einer viel befahrenen Straße kann das Album leer bleiben, wenn dort niemand diese Meldungen sendet.
+
+### Warum sehe ich mehr Pakete als Funde?
+
+Ein Fahrzeug kann viele Nachrichten pro Sekunde senden. TrafficDex fasst aufeinanderfolgende Meldungen zu einer Begegnung zusammen. Nach 30 Sekunden Funkstille, einem Wechsel der Funkkennung oder einem Tourneustart kann dasselbe Fahrzeug erneut zählen. „2 ×“ auf einer Karte bedeutet also zwei Begegnungen mit demselben Profil.
+
+### Erkennt die App Marke und Modell?
+
+Für einige Pkw schlägt TrafficDex anhand der gemeldeten Länge und Breite mögliche Modelle vor. Mehrere Modelle können dieselben Maße haben. Wenn du das Fahrzeug gesehen hast, kannst du den passenden Vorschlag auswählen. Auch ohne Modell zählt der Fund. Die Farben der Illustrationen sind frei gewählt.
+
+### Wie entstehen die Rekorde?
+
+Unter **Rekorde** siehst du die zehn schnellsten Begegnungen. TrafficDex prüft jeweils drei Geschwindigkeitsangaben innerhalb von 2,5 Sekunden. Liegen sie höchstens 8 km/h auseinander und stimmen die Genauigkeitsangaben, zählt der mittlere Wert. Pro Begegnung bleibt der höchste so ermittelte Wert im Album.
+
+### Welche Daten bleiben auf dem Handy?
+
+TrafficDex hat keine Internetberechtigung. Im Album speichert die App eine laufende Nummer, die Fahrzeugklasse oder Kreuzung, verfügbare Maße, den Geschwindigkeitsrekord und deine optionale Modellwahl. Funkkennungen verarbeitet sie kurzzeitig im Arbeitsspeicher. Rohpakete, Koordinaten und Zeitstempel landen nicht im Album.
+
+Bis Android 11 kann für die Bluetooth-Suche eine Standortberechtigung nötig sein. TrafficDex fragt keine GPS-Position ab. Nach dem Stoppen kannst du unter **Album → Album löschen** alle Funde und Erfolge entfernen.
+
+---
+
+TrafficDex basiert auf [C-ITS to Go](https://github.com/sascha8a/cits-to-go) und steht unter der [GPL-3.0](LICENSE).
+
+[Fehler melden oder Ideen teilen](https://github.com/arsiba/TrafficDex/issues) · [Quellen und Danksagung](NOTICE.md) · [Entwicklung](docs/DEVELOPMENT.md)

@@ -22,6 +22,10 @@ TrafficDex 0.1.1 (versionCode 2) is a receiver-only native Android app. The orig
 - Local tests passed (10 JVM tests, assembleDebug, lintDebug and ci/verify-apk.sh). Lint reported zero errors and 24 warnings, mostly dependency and target version notices. Review explicit Android 12+ backup exclusions and German plural resources alongside the SDK upgrade.
 - No physical receiver or Android device was available for acceptance testing. Verify the bottom bar on a phone. Debug and release installs have different IDs. Do not mix artifacts signed by different debug keys when testing upgrades.
 
+## Public documentation
+
+The [README](README.md) targets Android users. Keep signing and build instructions in [the developer guide](docs/DEVELOPMENT.md). The [v0.1.1 capture run](https://github.com/arsiba/TrafficDex/actions/runs/52786861093) exercised all seven demo encounters and the four navigation destinations on Android 14 using the signed release APK. On the next release, update the download and regenerate screenshots as described in the guide. Physical hardware and live reception still need verification.
+
 ## Acceptance checks for the next contributor
 
 - Start the demo. Select a car variant, undo the choice from the album, and advance through all seven cards. Confirm that encounter six shows the articulated tram. There should be seven encounters, five profiles, five ranked speeds and four unlocked achievements without model selections. Exit and check the live album is unchanged.
