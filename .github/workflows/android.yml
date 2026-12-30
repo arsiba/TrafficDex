@@ -27,8 +27,7 @@ jobs:
       - name: Check APK and create checksum
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk TrafficDex-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify TrafficDex-debug.apk
-          sha256sum TrafficDex-debug.apk > TrafficDex-debug.apk.sha256
+          bash ci/verify-apk.sh TrafficDex-debug.apk io.github.trafficdex.app.debug
       - uses: actions/upload-artifact@v4
         with:
           name: TrafficDex-debug
@@ -82,8 +81,7 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           apk="TrafficDex-$GITHUB_REF_NAME.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
-          sha256sum "$apk" > "$apk.sha256"
+          bash ci/verify-apk.sh "$apk" io.github.trafficdex.app
       - name: Publish APK and checksum
         env:
           GH_TOKEN: ${{ github.token }}

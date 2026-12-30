@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         when {
             mode == Mode.USB -> emptyList()
             Build.VERSION.SDK_INT >= 31 -> listOf(BLUETOOTH_SCAN, BLUETOOTH_CONNECT)
-            else -> listOf(ACCESS_FINE_LOCATION)
+            else -> listOf(ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION)
         }
 
     private fun request(mode: Mode) {
