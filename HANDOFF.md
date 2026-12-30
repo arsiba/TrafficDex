@@ -30,6 +30,10 @@ TrafficDex 0.1.0 is a receiver-only native Android app. The original HTML concep
 - Before a larger field trial, measure database load. Album.kt currently reads all rows per coalesced update. Consider paging and SQL aggregates if large collections cause UI stalls. Test migrations before changing the schema.
 - The model catalogue covers a few reported dimension pairs only. Keep an unclassified fallback and never infer identity from a match. Geographic add-ons, operator or route matching, cloud sync and live maps are not implemented.
 
+## Release bootstrap
+
+Run `bash ci/first-release.sh` only on the maintainer’s persistent machine with explicit intent to publish v0.1.0. It generates a key outside the checkout, writes four repository secrets using the local GitHub CLI and creates a public tag. A local rehearsal with a disposable key and simulated GitHub calls verified existing-secret protection, interrupted upload recovery, password verification, Base64 round trip and repeat-tag prevention. Check actual secrets by name and release status in GitHub before proceeding. Never ask for a password or key in chat.
+
 ## Next steps
 
 1. Inspect git status and the latest GitHub Actions run. Run ./gradlew testDebugUnitTest assembleDebug lintDebug with JDK 17 and Android SDK 35. Keep new changes small and test them. Use a disposable debug install for testing.

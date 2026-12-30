@@ -34,6 +34,20 @@ Mit JDK 17, Android SDK 35 und Build Tools 34 und 35 im Projektverzeichnis ausf�
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
+### Einmalig v0.1.0 veröffentlichen
+
+Auf einem vertrauenswürdigen Linux-Rechner mit Git, JDK 17, GitHub CLI und GNU Coreutils in einem aktuellen, unveränderten Checkout von main ausführen. Für die Ersteinrichtung brauchst du Zugriff auf die Actions-Secrets und Schreibzugriff auf Tags.
+
+```bash
+bash ci/first-release.sh
+```
+
+Der [Assistent](ci/first-release.sh) startet bei Bedarf den GitHub-Login. Wähle im Passwortmanager ein zufälliges Passwort mit mindestens 20 druckbaren ASCII-Zeichen ohne Leerzeichen und gib es zweimal verdeckt ein. Das Skript erzeugt lokal `~/.keystores/trafficdex.jks`, setzt die vier Actions-Secrets und **veröffentlicht den Tag v0.1.0**. Der Tag startet den öffentlichen Release. Sichere anschließend den Keystore und das Passwort getrennt.
+
+Bei einem abgebrochenen Upload denselben Befehl auf demselben Rechner mit demselben Passwort wiederholen. Bereits vorhandene Secrets bleiben unverändert. Nach dem Tagging den [Workflow](https://github.com/arsiba/TrafficDex/actions) prüfen und einen fehlgeschlagenen Lauf dort erneut starten. Für weitere Versionen bleibt der Schlüssel bestehen.
+
+### Manuelle Einrichtung und weitere Releases
+
 Der [Workflow](.github/workflows/android.yml) prüft Pull Requests, Pushes auf main und Versions-Tags. Der manuelle Start erzeugt ebenfalls eine Test-APK. Ein produktiver Release erfordert einmalig einen eigenen, gesicherten Android-Signaturschlüssel außerhalb des Repositories. Hinterlege unter **Settings → Secrets and variables → Actions** vier Repository-Secrets.
 
 | Secret | Wert |
