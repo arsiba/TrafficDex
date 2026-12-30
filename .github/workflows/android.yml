@@ -1,0 +1,92 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test, lint and build
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+      - name: Check APK and create checksum
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk TrafficDex-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify TrafficDex-debug.apk
+          sha256sum TrafficDex-debug.apk > TrafficDex-debug.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrafficDex-debug
+          path: TrafficDex-debug.apk*
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-reports
+          path: app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate tag
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fxq "        versionName = '${GITHUB_REF_NAME#v}'" app/build.gradle
+      - name: Build signed APK
+        env:
+          CITS_RELEASE_STORE_BASE64: ${{ secrets.CITS_RELEASE_STORE_BASE64 }}
+          CITS_RELEASE_STORE_PASSWORD: ${{ secrets.CITS_RELEASE_STORE_PASSWORD }}
+          CITS_RELEASE_KEY_ALIAS: ${{ secrets.CITS_RELEASE_KEY_ALIAS }}
+          CITS_RELEASE_KEY_PASSWORD: ${{ secrets.CITS_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          : "${CITS_RELEASE_STORE_BASE64:?Missing signing store}"
+          : "${CITS_RELEASE_STORE_PASSWORD:?Missing store password}"
+          : "${CITS_RELEASE_KEY_ALIAS:?Missing key alias}"
+          : "${CITS_RELEASE_KEY_PASSWORD:?Missing key password}"
+          umask 077
+          export CITS_RELEASE_STORE_FILE="$RUNNER_TEMP/trafficdex.jks"
+          trap 'rm -f "$CITS_RELEASE_STORE_FILE"' EXIT
+          printf '%s' "$CITS_RELEASE_STORE_BASE64" | base64 --decode > "$CITS_RELEASE_STORE_FILE"
+          unset CITS_RELEASE_STORE_BASE64
+          ./gradlew --no-daemon assembleRelease
+          apk="TrafficDex-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+      - name: Publish APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="TrafficDex-$GITHUB_REF_NAME.apk"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --verify-tag --generate-notes --title "TrafficDex $GITHUB_REF_NAME"
